@@ -23,40 +23,47 @@ test('每题 1000 组独立小数据对拍', () => {
   let seed = 37
   const r = (n) => (seed = (seed * 16807) % 2147483647) % n
   for (let loop = 0; loop < 1000; loop++) {
-    const wind = Array.from({ length: r(12) }, () => r(9) - 4)
-    let lamps = 0
-    for (let i = 0; i < wind.length; i++) {
-      if (!wind[i] || Math.sign(wind[i]) === Math.sign(wind[i + 1])) continue
-      let duration = 1
-      while (Math.sign(wind[i - duration]) === Math.sign(wind[i])) duration++
-      lamps += Math.min(Math.abs(wind[i]), duration) * (wind[i + 1] === 0 ? 2 : 1)
+    const h = Array.from({ length: 1 + r(12) }, () => r(4))
+    let bells = 0
+    for (let i = 0; i < h.length; i++) {
+      let a = i,
+        b = i
+      while (h[a] === h[i]) a--
+      while (h[b] === h[i]) b++
+      if (h[a] - h[i] >= i - a && h[b] - h[i] >= b - i) bells++
     }
-    assert.equal(refs.P01(wind), lamps)
-    const tiles = wind.map((x) => Math.abs(x) + 1),
-      budget = r(10)
+    assert.equal(refs.P01(h), bells)
+    const m = h.map((x) => (x + 1) * (r(2) ? 1 : -1)),
+      cap = r(12)
     let best = 0
-    for (let i = 0; i < tiles.length; i++)
-      for (let j = i + 1; j <= tiles.length; j++) {
-        const segment = tiles.slice(i, j)
+    for (let i = 0; i < m.length; i++)
+      for (let j = i + 1; j <= m.length; j++) {
         let cost = 0
-        for (const x of new Set(segment)) {
-          const n = segment.filter((v) => v === x).length
-          cost += Math.ceil(n / 3) + (n > 1 ? 1 : 0)
+        for (let x = 1; x <= 4; x++) {
+          const t = m.slice(i, j)
+          const pos = t.filter((v) => v === x).length,
+            neg = t.filter((v) => v === -x).length
+          cost += pos + neg - Math.min(pos, neg) + (pos && neg ? 1 : 0)
         }
-        if (cost <= budget) best = Math.max(best, j - i)
+        if (cost <= cap) best = Math.max(best, j - i)
       }
-    assert.equal(refs.P02(tiles, budget), best)
-    const trips = Array.from({ length: r(10) }, () => [r(11), r(3) + 1, r(3) + 1, r(9) + 1]),
-      d = r(6)
-    function search(time = -1, color = 0) {
+    assert.equal(refs.P02(m, cap), best)
+    const jobs = h.slice(0, r(10)).map((c) => {
+        const s = r(10)
+        return [s, s + r(4), c + 1, 1 + r(8)]
+      }),
+      d = r(5)
+    function search(last = -1, color = 0) {
       let ans = 0
-      for (const [t, a, b, v] of trips) {
-        if (t <= time || (color && (a !== color || t - time > d))) continue
-        ans = Math.max(ans, v + (color ? t - time - 1 : 0) + search(t, b))
+      for (const [s, e, c, v] of jobs) {
+        if (s <= last) continue
+        const glow = color ? Math.max(0, last + d - s + 1) : 0
+        if (glow && c === color) continue
+        ans = Math.max(ans, v + glow + search(e, c))
       }
       return ans
     }
-    assert.equal(refs.P03(trips, d), search())
+    assert.equal(refs.P03(jobs, d), search())
   }
 })
 test('类型、宿主隔离、超时和错误返回', async () => {
@@ -70,9 +77,9 @@ test('类型、宿主隔离、超时和错误返回', async () => {
     else if (expr.includes('fetch')) assert.equal(ans.actual, 1)
     else assert.ok(ans.error)
   }
-  const empty = await judge(wasm, problems[0], 'function tailLamps(){return -1}')
+  const empty = await judge(wasm, problems[0], 'function valleyBells(){return -1}')
   assert.equal(empty.points, 0)
-  const bad = await judge(wasm, problems[0], 'function tailLamps(){return 0}')
+  const bad = await judge(wasm, problems[0], 'function valleyBells(){return 0}')
   assert.equal(bad.parts[2], 0)
   assert.ok(bad.points > 0)
 })
@@ -109,7 +116,7 @@ test('C++17 默认语言、代码块识别与所有非空题目组合', async ()
     detect(extract('答案\n```c++\n' + cpp + '\n```')),
     problems.map((p) => p.id),
   )
-  assert.deepEqual(detect('// tailLamps()\nlong long lunarRelay(){}'), ['P03'])
+  assert.deepEqual(detect('// valleyBells()\nlong long starGlow(){}'), ['P03'])
   for (let mask = 1; mask < 8; mask++) {
     const list = problems.filter((p, i) => mask & (1 << i)),
       text = promptFor(list)
@@ -201,23 +208,23 @@ test('五维奖励计算、独立门槛、缺失数据与未通过用例', async
 
 test('语法树排除格式噪声，按题追踪辅助代码与嵌套', async () => {
   const { analyze } = await import('../src/complexity.js')
-  const basic = 'long long tailLamps(const std::vector<int>& v){return v.size();}'
+  const basic = 'long long valleyBells(const std::vector<int>& v){return v.size();}'
   const metrics = analyze(basic, 'cpp').P01
   const verbose =
-    '#include <vector>\n// notes\nlong long tailLamps(const std::vector<int>& heights) {\n /* A */ return heights.size(); }'
+    '#include <vector>\n// notes\nlong long valleyBells(const std::vector<int>& heights) {\n /* A */ return heights.size(); }'
   assert.deepEqual(analyze(verbose, 'cpp').P01, metrics)
   assert.deepEqual(analyze(verifiedMulti(), 'cpp').P01, metrics)
   function verifiedMulti() {
-    return basic + '\nint g(int a){return a+1;} long long rivetRoute(){return g(1);}'
+    return basic + '\nint g(int a){return a+1;} long long sandSeals(){return g(1);}'
   }
   const helper = 'int g(int a){return a+1;} ' + basic.replace('v.size()', 'g(v.size())')
   assert.ok(analyze(helper, 'cpp').P01.units > metrics.units)
   assert.ok(analyze('#define F 1\n' + basic, 'cpp').reason)
   for (const lang of ['cpp', 'js']) {
-    const src = (lang === 'js' ? 'function' : 'int') + ' tailLamps(){while(1){if(1)return 2;}}'
+    const src = (lang === 'js' ? 'function' : 'int') + ' valleyBells(){while(1){if(1)return 2;}}'
     assert.equal(analyze(src, lang).P01.nesting, 2)
   }
-  const js = 'const tailLamps=(a)=>a.length'
+  const js = 'const valleyBells=(a)=>a.length'
   assert.equal(
     analyze(js, 'js').P01.units,
     analyze('// hi\n' + js.replaceAll(/\ba\b/g, 'heights') + ';', 'js').P01.units,

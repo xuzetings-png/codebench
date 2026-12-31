@@ -86,4 +86,4 @@ const html = `<!doctype html>
 ${licenses.join('\n').replaceAll('-->', '-- >')}\nModel icons © 2023 LobeHub, MIT.\n${licenses[1].slice(licenses[1].indexOf('Permission is hereby'))} --></body></html>`
 await writeFile('dist/index.html', html)
 
-await writeFile('dist/CodeBench-演示试卷.md', promptFor(problems))
+await writeFile('dist/CodeBench-原创编程试卷.md', promptFor(problems))

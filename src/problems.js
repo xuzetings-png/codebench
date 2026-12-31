@@ -1,72 +1,74 @@
-// Public fixtures only. Keep private contest materials out of this tree and the compiled HTML.
 export const problems = [
   {
     id: 'P01',
-    title: '风标尾灯',
     level: '简单',
+    title: '谷底双铃',
     points: 500,
-    fn: 'tailLamps',
-    params: 'wind',
-    signature: 'long long tailLamps(const std::vector<int>& wind)',
+    fn: 'valleyBells',
+    signature: 'long long valleyBells(const std::vector<int>& heights)',
+    params: 'heights',
     description:
-      '按秒记录的正数和负数分别表示两种风向，绝对值表示风力，0 表示静风。每段连续同向的非零记录都尽量向两边延伸，形成一阵风。每阵风点亮的灯数为持续秒数与最后一秒风力的较小值。若紧随其后的第一条记录为 0，则这阵风的灯数翻倍。返回总灯数。记录结束不算静风。',
-    limit: '0 ≤ wind.length ≤ 50 000，−10⁹ ≤ wind[i] ≤ 10⁹，输入均为整数。',
+      '山路每格有一只铃。把每段连续等高的格子尽量向两侧延伸，若这段左右紧邻的格子都存在且都更高，它就是一处谷底。左岸比谷底高 L 米，就从谷底最左格起向右敲响 L 格；右岸高 R 米，就从最右格起向左敲响 R 格。两边都只敲到这段谷底的边界为止。返回整条路上被左右两侧都敲响的铃的总数，每只铃只计一次。',
+    limit:
+      '1 ≤ heights.length ≤ 50 000，每格高度为 0 到 10⁹ 之间的整数。单格也能成为谷底，两岸高度只看紧邻格。',
     examples: [
-      [[[3, 1, 0, -4, -5, 2]], 5, '先后得到 2、2、1 盏。'],
-      [[[0, -3, -1, 0, 0]], 2, '末秒风力为 1，静风仅触发一次翻倍。'],
+      [[[4, 2, 2, 2, 4]], 1, '谷底宽 3，左侧敲前两格，右侧敲后两格，只有中间一格重合。'],
+      [[[2, 1, 5, 0, 0, 3]], 3, '第一处谷底有 1 只双响铃，第二处有 2 只。'],
     ],
   },
   {
     id: 'P02',
-    title: '沙舟铆钉',
     level: '中等',
+    title: '沙海双印',
     points: 1000,
-    fn: 'rivetRoute',
-    params: 'tiles, budget',
-    signature: 'long long rivetRoute(const std::vector<int>& tiles, int budget)',
+    fn: 'sandSeals',
+    signature: 'long long sandSeals(const std::vector<int>& marks, int budget)',
+    params: 'marks, budget',
     description:
-      '沙舟沿路线连续经过一段石板，每块石板有一个型号。对选中路段内每个出现 c 次的型号，每三次需要一枚铆钉，不足三次按三次计。若 c 至少为 2，该型号还需要一枚防松铆钉，总共只追加一次。各型号独立计费。给定铆钉总数 budget，返回可连续经过的最大石板数。不能经过任何石板时返回 0。',
-    limit: '0 ≤ tiles.length ≤ 30 000，1 ≤ tiles[i] ≤ 60 000，0 ≤ budget ≤ 60 000，输入均为整数。',
+      '商队要连续走过若干驿站。每站需盖一个印记，+x 盖在编号 x 的印板正面，−x 盖在该编号的背面。每块印板只能对应一个编号，每面最多盖一次。同一编号只要在本次行程中正反面都用到，就还需一枚封签，不论用了几块板。每块板和每枚封签各占 1 格行囊。可以自由安排盖印，途中不能丢弃或清空印板。给定容量 budget，返回能连续走过的最多站数。',
+    limit:
+      '1 ≤ marks.length ≤ 30 000，1 ≤ |marks[i]| ≤ 10⁹，0 ≤ budget ≤ 60 000。输入均为整数。可从任意站出发，走不了任何一站时返回 0。',
     examples: [
-      [[[8, 8, 8, 8, 1], 2], 3, '前三块用两枚，四块同型号需三枚。'],
-      [[[1, 2, 1, 2, 2], 3], 4, '后四块中，型号 1 用一枚，型号 2 用两枚。'],
+      [[[2, -2, 2, 7, -7], 3], 3, '前三站用两块 2 号板和一枚封签。任意连续四站都至少要 4 格。'],
+      [[[4, 4, -4, -4], 3], 4, '两块 4 号板各用两面，再加一枚封签。'],
     ],
   },
   {
     id: 'P03',
-    title: '月台换色',
     level: '困难',
+    title: '星塔余辉',
     points: 1500,
-    fn: 'lunarRelay',
-    params: 'trips, d',
-    signature: 'long long lunarRelay(const std::vector<std::vector<int>>& trips, int d)',
+    fn: 'starGlow',
+    signature: 'long long starGlow(const std::vector<std::vector<int>>& events, int d)',
+    params: 'events, d',
     description:
-      '每班月车记为 [t, a, b, v]。在时刻 t 用 a 色车票换到 b 色车票并获得 v 分。首班车可任选，之后只能用手中的票乘车。两次相邻乘车的时间差 g 必须满足 1 ≤ g ≤ d，并额外获得 g − 1 分。每次乘车都会用新票替换旧票。返回能获得的最高总分，可以不乘车。',
+      '一座星塔可任选若干次观测，每次为 [s, e, c, v]，占用第 s 至第 e 夜（含两端），使用颜色 c，获得 v 分。选中的观测不能重叠。每次观测结束后留下 d 夜余辉。若下一次选中的观测在余辉期内开始，同色则禁止，异色则额外获得开始当夜在内的剩余余辉夜数。新观测开始时旧余辉立即消失。返回能得到的最大总分。',
     limit:
-      '0 ≤ trips.length ≤ 6 000。各班次无序，可重复。0 ≤ t, d ≤ 10⁹，1 ≤ a, b ≤ 8，1 ≤ v ≤ 10⁹，均为整数。首班车没有等待奖励，同一时刻最多乘一次。',
+      '对相邻两次已选观测，令 g = 后一次的 s − 前一次的 e。必须 g ≥ 1。若 g ≤ d，必须异色且奖励 d − g + 1 分；若 g > d，颜色不限且无奖励。第一次无奖励。输入无序，可重复。0 ≤ events.length ≤ 6 000，0 ≤ d ≤ 10⁹，0 ≤ s ≤ e ≤ 10⁹，1 ≤ c ≤ 6，1 ≤ v ≤ 10⁹，均为整数。可不选。',
     examples: [
       [
         [
           [
-            [5, 2, 3, 4],
-            [1, 1, 2, 8],
-            [6, 3, 4, 3],
+            [1, 2, 1, 5],
+            [3, 3, 1, 8],
+            [4, 4, 2, 4],
           ],
-          4,
+          2,
         ],
-        18,
-        '按时刻 1、5、6 乘车，基础分 15，等待分 3。',
+        14,
+        '选后两次得 8 + 4 + 2 分。前两次同色，不能连续选择。',
       ],
       [
         [
           [
-            [0, 1, 2, 7],
-            [0, 2, 3, 9],
+            [6, 7, 3, 5],
+            [1, 3, 3, 6],
+            [4, 6, 2, 1],
           ],
           2,
         ],
-        9,
-        '不能在同一时刻换乘。',
+        11,
+        '按时间选第 2、1 项，间隔为 3，余辉已过。',
       ],
     ],
   },

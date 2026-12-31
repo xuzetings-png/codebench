@@ -139,7 +139,7 @@ function rewardBreakdown(t) {
 const date = (t) => new Date(t).toLocaleString('zh-CN', { hour12: false })
 let language = 'cpp'
 const langLabel = () => (language === 'cpp' ? 'C++17' : 'JavaScript')
-const key = () => (language === 'cpp' ? 'codebench-demo-cpp-v1-runs' : 'codebench-demo-v1-runs')
+const key = () => (language === 'cpp' ? 'codebench-cpp-v1-runs' : 'codebench-v1-runs')
 function languages() {
   return `<label class="languages">${icon('Braces', 16)}${langLabel()}${icon('ChevronDown', 14)}<select aria-label="评测语言" id="language"><option value="cpp">C++17</option><option value="js" ${language === 'js' ? 'selected' : ''}>JavaScript</option></select></label>`
 }
@@ -228,7 +228,7 @@ function exportExam(i) {
   const list = i === undefined ? (chosen.size ? selected() : ps) : [ps[i]]
   const suffix =
     list.length === ps.length
-      ? '演示试卷'
+      ? '原创编程试卷'
       : list.map((p) => p.id).join('-') + (list.length === 1 ? '-' + list[0].title : '')
   download('CodeBench-' + langLabel() + '-' + suffix + '.md', promptFor(list, language), 'text/markdown')
   toast('已导出 ' + list.length + ' 道题和作答要求，可直接交给模型')
@@ -260,7 +260,7 @@ function card(p, i) {
 function render() {
   header()
   if (page === 0) {
-    main.innerHTML = `<div class="hero"><div><h1>编程评测台</h1><div class="intro"><span>${icon('Layers', 16)}3 道演示题</span><b></b><span>${icon('Trophy', 16)}基准 3000 分</span><b></b>${languages()}</div></div>
+    main.innerHTML = `<div class="hero"><div><h1>编程评测台</h1><div class="intro"><span>${icon('Layers', 16)}3 道原创试题</span><b></b><span>${icon('Trophy', 16)}基准 3000 分</span><b></b>${languages()}</div></div>
       <div class="actions"><button class="clear" data-act="clear" hidden>清空选择</button>${btn('export', '导出全部试题', 'Download')}${uploadBtn()}</div></div>
       <div class="cards">${ps.map(card).join('')}</div><section id="board" class="panel"></section>`
     all('canvas').forEach(paint)
@@ -447,7 +447,7 @@ function rules() {
   main.innerHTML = `<div class="hero"><div><h1>评分规则</h1><p>CodeBench v1.3 · ${langLabel()} · 单题独立计分，三题基准 3000 分，另计速度、内存和简洁度奖励。</p></div>${btn('export', '导出全部试题', 'Download')}</div>
     <section class="panel rules"><h2>每题如何计分</h2>
     <p>先按正确性、边界表现和速度计算基础得分。单题全部通过后，速度、内存、简洁度可分别带来额外奖励。各项与同语言参考解比较，合计后四舍五入。</p>
-    ${language === 'cpp' ? '<div class="tryOptimal">' + btn('optimal', '试评《沙舟铆钉》优化解', 'Play', 'primary') + '<span>本机实测，不计入排行榜</span></div>' : ''}
+    ${language === 'cpp' ? '<div class="tryOptimal">' + btn('optimal', '试评《沙海双印》优化解', 'Play', 'primary') + '<span>本机实测，不计入排行榜</span></div>' : ''}
     <div class="weights"><i></i><i></i><i></i></div>
     <h3>75%　用例通过率</h3><p>每题有 12 个常规、8 个边界、4 个压力用例。正确返回预期整数才算通过。通过数除以 24，乘以本项满分。</p>
     <h3>15%　边界处理</h3><p>对极值、重复、相等或恰好到期等 8 个边界用例额外加权。通过数除以 8，乘以本项满分。</p>
@@ -657,7 +657,7 @@ async function start(trial = false) {
   try {
     const input =
       trial === 'optimal'
-        ? [{ name: '沙舟铆钉 · 优化解', text: OPTIMIZED }]
+        ? [{ name: '沙海双印 · 优化解', text: OPTIMIZED }]
         : trial
           ? [{ name: '示例试评', text: language === 'cpp' ? CPP_SAMPLE : SAMPLE }]
           : mode === 'files'

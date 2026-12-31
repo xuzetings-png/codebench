@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-const port = Number(process.env.PORT || 4180)
+const port = Number(process.env.PORT || 4179)
 createServer(async (req, res) => {
   if (!['/', '/index.html'].includes(req.url)) {
     res.writeHead(404)

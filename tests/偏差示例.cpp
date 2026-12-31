@@ -1,15 +1,17 @@
-// Intentionally incomplete solutions for the scoring demo.
-#include <algorithm>
 #include <vector>
+#include <algorithm>
 using namespace std;
-long long tailLamps(const vector<int>& wind) {
-    return count_if(wind.begin(), wind.end(), [](int v){return v != 0;});
+long long valleyBells(const vector<int>& h) {
+    int n = 0;
+    for (int i = 1; i + 1 < (int)h.size(); i++)
+        if (h[i-1] > h[i] && h[i+1] > h[i]) n++;
+    return n;
 }
-long long rivetRoute(const vector<int>& tiles, int budget) {
-    return min((int)tiles.size(), budget);
+long long sandSeals(const vector<int>& m, int b) {
+    return min((int)m.size(), b);
 }
-long long lunarRelay(const vector<vector<int>>& trips, int d) {
+long long starGlow(const vector<vector<int>>& events, int d) {
     int best = 0;
-    for (const auto& row : trips) best = max(best, row[3]);
+    for (const auto &e: events) best = max(best, e[3]);
     return best;
 }

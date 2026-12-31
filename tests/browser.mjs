@@ -34,7 +34,7 @@ try {
   assert.ok(Number(await page.locator('.metrics b').nth(1).innerText()) > 0)
   assert.ok(Number(await page.locator('.metrics b').nth(2).innerText()) > 0)
   await page.getByText('查看优化解代码').click()
-  assert.ok((await page.locator('.result pre').innerText()).includes('rivetRoute'))
+  assert.ok((await page.locator('.result pre').innerText()).includes('sandSeals'))
   await esc()
   await click('page:0')
   await page.locator('.pick input').nth(0).check()
@@ -53,7 +53,7 @@ try {
   console.log('离线试评', sample)
   assert.match(sample, /72/)
   await esc()
-  assert.equal(await page.evaluate(() => localStorage.getItem('codebench-demo-cpp-v1-runs')), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem('codebench-cpp-v1-runs')), null)
   await click('upload')
   await page.locator('#pick').setInputFiles(['tests/参考示例.cpp', 'tests/偏差示例.cpp'])
   await page.waitForSelector('.file')
@@ -88,7 +88,7 @@ try {
   await click('upload:1')
   await click('paste')
   await page.fill('#name', '语法检查')
-  await page.fill('#pasted', 'long long rivetRoute(const std::vector<int>& v,int b){return )}')
+  await page.fill('#pasted', 'long long sandSeals(const std::vector<int>& v,int b){return )}')
   await click('judge')
   await page.waitForSelector('.summary')
   assert.match(await page.locator('.summary').innerText(), /0\s+\/ 24/)
@@ -99,7 +99,7 @@ try {
   await page.fill('#name', '超时检查')
   await page.fill(
     '#pasted',
-    'long long lunarRelay(const std::vector<std::vector<int>>& v,int d){while(true){}}',
+    'long long starGlow(const std::vector<std::vector<int>>& v,int d){while(true){}}',
   )
   await click('judge')
   await page.waitForSelector('.summary')
@@ -110,13 +110,13 @@ try {
   await click('upload')
   await click('trial')
   await page.waitForSelector('.summary')
-  assert.match(await page.locator('.summary').innerText(), /\d+\s+\/ 72/)
+  assert.match(await page.locator('.summary').innerText(), /31\s+\/ 72/)
   await esc()
   await page.locator('#language').selectOption('cpp')
   assert.equal(await page.locator('tbody tr').count(), 3)
   const cpp = await readFile('tests/参考示例.cpp', 'utf8')
   const subset =
-    cpp.slice(0, cpp.indexOf('long long rivetRoute')) + cpp.slice(cpp.indexOf('long long lunarRelay'))
+    cpp.slice(0, cpp.indexOf('long long sandSeals')) + cpp.slice(cpp.indexOf('long long starGlow'))
   await click('upload')
   await click('paste')
   await page.fill('#name', '两题测验')
@@ -130,7 +130,7 @@ try {
   await esc()
   // Reuse the measured cases with controlled historical timings to check re-scoring and export.
   await page.evaluate(() => {
-    const key = 'codebench-demo-cpp-v1-runs'
+    const key = 'codebench-cpp-v1-runs'
     const runs = JSON.parse(localStorage.getItem(key))
     for (const item of Object.values(runs[0].items)) {
       for (const row of item.rows.filter((r) => r.group === 2)) {

@@ -4,5 +4,8 @@ dist/
 .DS_Store
 *.log
 .env*
-private/
 coverage/
+/CodeBench.png
+/综合评分实测.png
+/选题导出.png
+/速度奖励实测.png
