@@ -143,10 +143,12 @@ const key = () => (language === 'cpp' ? 'codebench-cpp-v1-runs' : 'codebench-v1-
 function languages() {
   return `<label class="languages">${icon('Braces', 16)}${langLabel()}${icon('ChevronDown', 14)}<select aria-label="评测语言" id="language"><option value="cpp">C++17</option><option value="js" ${language === 'js' ? 'selected' : ''}>JavaScript</option></select></label>`
 }
+let savedRuns = null
 function loadRuns() {
   runs = []
   try {
-    runs = JSON.parse(localStorage.getItem(key()) || '[]')
+    savedRuns = localStorage.getItem(key())
+    runs = JSON.parse(savedRuns || '[]')
     // Old submissions keep their original timings. Display them under the current scoring rule.
     for (const run of runs) {
       for (const p of ps) {
@@ -155,7 +157,7 @@ function loadRuns() {
       }
     }
   } catch {}
-  demo = !runs.length
+  demo = !runs.length && savedRuns === null
 }
 const chosen = new Set()
 const selected = () => ps.filter((p) => chosen.has(p.id))
@@ -201,7 +203,9 @@ function toast(text) {
 }
 function save() {
   try {
-    localStorage.setItem(key(), JSON.stringify(runs))
+    const data = JSON.stringify(runs)
+    localStorage.setItem(key(), data)
+    savedRuns = data
   } catch {
     toast('本地存储不足，本次变更仅在当前页面有效，请导出结果。')
   }
@@ -257,7 +261,9 @@ function card(p, i) {
     <div class="cardbody"><div class="line"><h2>${p.title}</h2><span class="tag">${p.level}</span><strong>${p.points}<small>分</small></strong></div>
     <div class="subline">${icon('FlaskConical', 15)}24 个用例<span>查看题目 ${icon('ArrowRight', 15)}</span></div></div></article>`
 }
+const marked = new Set()
 function render() {
+  marked.clear()
   header()
   if (page === 0) {
     main.innerHTML = `<div class="hero"><div><h1>编程评测台</h1><div class="intro"><span>${icon('Layers', 16)}3 道原创试题</span><b></b><span>${icon('Trophy', 16)}基准 3000 分</span><b></b>${languages()}</div></div>
@@ -352,19 +358,86 @@ function medal(i) {
 }
 let rewardView = false
 const sortOptions = ['按总分排序', '按通过率排序', '按耗时排序', '按速度奖励', '按内存奖励', '按简洁度奖励']
+function removeScores(names, clearAll = false) {
+  if (demo || !names.size) return
+  const remaining = runs.filter((run) => !names.has(run.name))
+  const count = runs.length - remaining.length
+  if (!count) return
+  const label = clearAll ? '清空全部成绩' : '删除成绩'
+  modal(
+    label,
+    `<p>将删除 ${langLabel()} 榜中 ${names.size} 个模型的全部 ${count} 条评测记录。</p>
+     <div class="affected">${[...names].map(esc).join('、')}</div>
+     <p>删除后无法恢复。其他语言的成绩不受影响。若只想删除某次提交，请前往「评测记录」。</p>`,
+    btn('close', '取消') + btn('confirmScores', clearAll ? '确认清空' : '确认删除', 'Trash2', 'danger'),
+  )
+  $('[data-act="confirmScores"]').onclick = () => {
+    try {
+      if (localStorage.getItem(key()) !== savedRuns) {
+        dlg.close()
+        loadRuns()
+        render()
+        toast('评测记录已有更新，请重新选择。')
+        return
+      }
+      const data = JSON.stringify(remaining)
+      localStorage.setItem(key(), data)
+      savedRuns = data
+    } catch {
+      toast('无法更新浏览器存储，成绩未删除。')
+      return
+    }
+    runs = remaining
+    marked.clear()
+    dlg.close()
+    board()
+    toast('已删除 ' + count + ' 条评测记录')
+  }
+}
+function bindScoreSelection(list) {
+  const master = $('#selectModels')
+  const boxes = all('.selectModel')
+  const action = $('[data-act="removeScores"]')
+  function sync() {
+    master.indeterminate = marked.size > 0 && marked.size < list.length
+    master.checked = marked.size === list.length
+    boxes.forEach((box, i) => {
+      box.checked = marked.has(list[i].name)
+      box.closest('tr').classList.toggle('marked', box.checked)
+    })
+    action.textContent = marked.size ? '删除所选（' + marked.size + '）' : '清空全部'
+  }
+  master.onchange = () => {
+    marked.clear()
+    if (master.checked) list.forEach((r) => marked.add(r.name))
+    sync()
+  }
+  boxes.forEach((box, i) => {
+    box.onclick = (event) => event.stopPropagation()
+    box.onchange = () => {
+      if (box.checked) marked.add(list[i].name)
+      else marked.delete(list[i].name)
+      sync()
+    }
+  })
+  sync()
+}
 function board() {
   const list = leaderboard()
+  const editable = !demo && list.length > 0
   const scale = list.reduce((n, r) => Math.max(n, r.points), 3000)
   $('#board').innerHTML =
     `<div class="bar"><div class="line">${icon('Trophy', 21)}<h2>模型排行榜</h2><label class="dataMode ${demo ? 'demo' : ''}">${demo ? '示例数据' : '我的评测'}${icon('ChevronDown', 13)}${select('mode', ['我的评测', '示例数据'], +demo)}</label></div>
-  <div class="tools">${list.length ? '<button data-act="rewardView" class="toggleBonus" aria-pressed="' + rewardView + '">' + (rewardView ? '查看成绩' : '奖励明细') + '</button>' : ''}<label class="sort">${icon('ArrowDownWideNarrow', 16)}${sortOptions[sort]}${icon('ChevronDown', 14)}${select('sort', sortOptions, sort)}</label>${list.length ? tool('csv', 'Download', '导出排行榜 CSV') : ''}</div></div>
-  ${!list.length ? empty() : `<div class="scroll"><table class="ranking ${rewardView ? 'dimensionTable' : ''}"><thead><tr><th>排名</th><th>模型名称</th><th>总分 <span>含奖励</span></th>${rewardView ? '<th>速度奖励</th><th>内存奖励</th><th>简洁度奖励</th><th>峰值内存</th><th>代码量</th>' : `${ps.map((p, i) => `<th><i data-num="${i}"></i>${p.id} <span>· ${p.points}</span></th>`).join('')}<th>通过率</th><th>运行耗时</th>`}<th></th></tr></thead><tbody>${list.map((r, i) => `<tr data-act="rank:${i}"><td>${medal(i)}</td><td><button class="model" data-act="rank:${i}">${brand(r.name)}</button></td><td><div class="points">${r.points}<div><i style="width:${(100 * r.points) / scale}%"></i></div>${bonusBadge(r.bonus)}</div></td>${rewardView ? `${dimensions.map((k) => '<td>' + plus(r.rewards[k]) + '</td>').join('')}<td>${mib(r.peak)}</td><td>${r.units ?? '—'}</td>` : `${ps.map((p) => '<td>' + (r.items[p.id]?.points ?? '—') + '</td>').join('')}<td>${rate(r)}</td><td>${ms(r.ms)}</td>`}<td>${icon('ChevronRight', 16)}</td></tr>`).join('')}</tbody></table></div><div class="foot">${icon('Info', 14)}${demo ? '示例分数为模拟数据，仅用于预览。上传答案后自动显示实测排名。' : rewardView ? '奖励已经计入总分。峰值取各题最大值，代码量按已交题目求和。缺少测量值时显示 —。' : '每个模型按单题最近一次得分汇总。未交题目计 0 分，通过率仅统计已交题目。'}</div>`}`
+  <div class="tools">${list.length ? '<button data-act="rewardView" class="toggleBonus" aria-pressed="' + rewardView + '">' + (rewardView ? '查看成绩' : '奖励明细') + '</button>' : ''}<label class="sort">${icon('ArrowDownWideNarrow', 16)}${sortOptions[sort]}${icon('ChevronDown', 14)}${select('sort', sortOptions, sort)}</label>${list.length ? tool('csv', 'Download', '导出排行榜 CSV') : ''}${editable ? '<button class="toggleBonus erase" data-act="removeScores">清空全部</button>' : ''}</div></div>
+  ${!list.length ? empty() : `<div class="scroll"><table class="ranking ${rewardView ? 'dimensionTable' : ''}"><thead><tr><th>排名</th><th><div class="modelCell">${editable ? '<input type="checkbox" id="selectModels" aria-label="全选模型">' : ''}模型名称</div></th><th>总分 <span>含奖励</span></th>${rewardView ? '<th>速度奖励</th><th>内存奖励</th><th>简洁度奖励</th><th>峰值内存</th><th>代码量</th>' : `${ps.map((p, i) => `<th><i data-num="${i}"></i>${p.id} <span>· ${p.points}</span></th>`).join('')}<th>通过率</th><th>运行耗时</th>`}<th></th></tr></thead><tbody>${list.map((r, i) => `<tr data-act="rank:${i}"><td>${medal(i)}</td><td><div class="modelCell">${editable ? `<input type="checkbox" class="selectModel" aria-label="选择 ${esc(r.name)}">` : ''}<button class="model" data-act="rank:${i}">${brand(r.name)}</button></div></td><td><div class="points">${r.points}<div><i style="width:${(100 * r.points) / scale}%"></i></div>${bonusBadge(r.bonus)}</div></td>${rewardView ? `${dimensions.map((k) => '<td>' + plus(r.rewards[k]) + '</td>').join('')}<td>${mib(r.peak)}</td><td>${r.units ?? '—'}</td>` : `${ps.map((p) => '<td>' + (r.items[p.id]?.points ?? '—') + '</td>').join('')}<td>${rate(r)}</td><td>${ms(r.ms)}</td>`}<td>${editable ? tool('erase:' + i, 'Trash2', '删除 ' + esc(r.name) + ' 的成绩') : icon('ChevronRight', 16)}</td></tr>`).join('')}</tbody></table></div><div class="foot">${icon('Info', 14)}${demo ? '示例分数为模拟数据，仅用于预览。上传答案后自动显示实测排名。' : rewardView ? '奖励已经计入总分。峰值取各题最大值，代码量按已交题目求和。缺少测量值时显示 —。' : '每个模型按单题最近一次得分汇总。未交题目计 0 分，通过率仅统计已交题目。'}</div>`}`
+  if (editable) bindScoreSelection(list)
   $('#sort').onchange = (e) => {
     sort = +e.target.value
     if (sort >= 3) rewardView = true
     board()
   }
   $('#mode').onchange = (e) => {
+    marked.clear()
     demo = !!+e.target.value
     board()
   }
@@ -780,6 +853,8 @@ document.addEventListener('click', (e) => {
       board()
     },
     csv,
+    erase: () => removeScores(new Set([leaderboard()[i].name])),
+    removeScores: () => removeScores(marked.size ? new Set(marked) : new Set(runs.map((r) => r.name)), !marked.size),
     rank: () => detail(leaderboard()[i], demo, false, true),
     run: () => detail(summarize(runs[i])),
     delete: () =>

@@ -1326,3 +1326,43 @@ summary .bonus {
   color: var(--muted);
   font-size: 13px;
 }
+
+.modelCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modelCell input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.ranking tr.marked {
+  background: var(--hover);
+}
+.tools .erase, .ranking .tool:hover {
+  color: var(--red);
+}
+.tools .erase:hover, .ranking .tool:hover {
+  background: color-mix(in srgb, var(--red) 8%, var(--white));
+}
+.affected {
+  padding: 12px;
+  background: var(--thead);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  max-height: 140px;
+  overflow: auto;
+}
+#board .bar, #board .tools {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+@media (max-width: 760px) {
+  .ranking:not(.dimensionTable) :is(th, td):nth-child(2) { width: 48%; }
+  .ranking:not(.dimensionTable) :is(th, td):last-child { width: 13%; padding: 0; text-align: center; }
+  .modelCell { gap: 6px; }
+}
