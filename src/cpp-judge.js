@@ -58,7 +58,7 @@ export async function judgeCpp({ module, reference, diagnostic, metrics }, p, si
       progress(row.label, rows.length)
       row.expected = expected
       row.error = diagnostic ? '编译失败' : spent >= 4000 ? '已用完单题执行预算' : ''
-      const input = Int32Array.from(id === 3 ? args[0].flat() : args[0])
+      const input = Int32Array.from(id === 3 || id === 5 || id === 6 ? args[0].flat() : args[0])
       const times = [],
         bases = []
       const run = async (target, limit) => {

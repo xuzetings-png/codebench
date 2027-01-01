@@ -1,3 +1,10 @@
+import { detectivePapers } from './src/detective.js'
+import { mathPapers } from './src/math.js'
+import { logicPrompt, logicVersion, logicTitle } from './src/logic.js'
+import { factPrompt, factVersion, factTitle } from './src/facts.js'
+import { dataPrompt, dataTitle, dataVersion } from './src/analysis.js'
+import { brandPatterns } from './src/brands.js'
+import { planPrompt } from './src/planning.js'
 import { analyze } from './src/complexity.js'
 import { refs } from './src/cases.js'
 import { createToolchain } from '@live-codes/clang-wasm/toolchain'
@@ -41,14 +48,16 @@ for (const path of [
   assets[path] = (await readFile('node_modules/@live-codes/clang-wasm/assets/' + path)).toString('base64')
 }
 const brands = {}
-for (const icon of ['claude-color', 'openai', 'deepseek-color', 'gemini-color', 'qwen-color', 'grok']) {
-  brands[icon.split('-')[0]] = await read('node_modules/@lobehub/icons-static-svg/icons/' + icon + '.svg')
+for (const icon of Object.keys(brandPatterns)) {
+  brands[icon] = await read('node_modules/@lobehub/icons-static-svg/icons/' + icon + '.svg')
 }
 const app = await bundle('src/app.js', {
   define: {
     CPP_METRICS: JSON.stringify(analyze(cppSource, 'cpp')),
     OPTIMIZED: JSON.stringify(await read('tests/精简示例.cpp')),
     CPP_SAMPLE: JSON.stringify(await read('tests/偏差示例.cpp')),
+    PYTHON_SAMPLE: JSON.stringify(await read('tests/偏差示例.py')),
+    JAVA_SAMPLE: JSON.stringify(await read('tests/偏差示例.java')),
     RUNNER: JSON.stringify(await bundle('src/cpp-runner.js')),
     COMPILER: JSON.stringify(await bundle('src/cpp-compiler.js')),
     REFERENCE: JSON.stringify(Buffer.from(bytes).toString('base64')),
@@ -87,3 +96,18 @@ ${licenses.join('\n').replaceAll('-->', '-- >')}\nModel icons © 2023 LobeHub, M
 await writeFile('dist/index.html', html)
 
 await writeFile('dist/CodeBench-原创编程试卷.md', promptFor(problems))
+await writeFile('dist/CodeBench-Python-原创编程试卷.md', promptFor(problems, 'python'))
+await writeFile('dist/CodeBench-Java-原创编程试卷.md', promptFor(problems, 'java'))
+for(const p of problems) await writeFile('dist/CodeBench-'+p.id+'-'+p.title+'.md',promptFor([p]))
+
+await writeFile('dist/CodeBench-R01-v1-潮灯接驳站.md', planPrompt)
+
+await writeFile('dist/CodeBench-' + dataVersion + '-' + dataTitle + '.md', dataPrompt)
+
+await writeFile('dist/CodeBench-' + factVersion + '-' + factTitle + '.md', factPrompt)
+
+await writeFile('dist/CodeBench-' + logicVersion + '-' + logicTitle + '.md', logicPrompt)
+
+for (const { version, title, prompt } of [...Object.values(mathPapers), ...Object.values(detectivePapers)]) {
+  await writeFile('dist/CodeBench-' + version + '-' + title + '.md', prompt)
+}

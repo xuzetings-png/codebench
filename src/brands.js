@@ -1,0 +1,52 @@
+// Keys are local SVG filenames. Match model families before generic provider names.
+export const brandPatterns = {
+  'chatglm-color': /chat[ ._-]*glm/,
+  'zhipu-color': /glm|智谱|zhi[ ._-]*pu|(?:^|[^a-z])z[._ -]?ai(?:$|[^a-z])/,
+  'kimi-color': /kimi|moon[ ._-]*shot|月之暗面/,
+  'minimax-color': /mini[ ._-]*max|海螺|稀宇/,
+  'deepseek-color': /deep[ ._-]*seek|深度求索|(?:^|[^a-z])ds[-_ ]?(?:v|r)?\d/,
+  'qwen-color': /qwen|qwq|qvq|通义|通義|千问|千問/,
+  'doubao-color': /dou[ ._-]*bao|豆包|字节跳动|bytedance|(?:^|[^a-z])seed(?:[ ._-]|\d|$)/,
+  'yuanbao-color': /元宝|元寶|yuanbao/,
+  'hunyuan-color': /混元|hun[ ._-]*yuan|(?:^|[^a-z])(?:tencent)?hy(?=$|[^a-z])/,
+  'wenxin-color': /文心|ernie|wenxin/,
+  'spark-color': /讯飞|星火|iflytek|spark/,
+  'stepfun-color': /阶跃|階躍|stepfun|(?:^|[^a-z])step[ ._-]?\d/,
+  xiaomimimo: /小米|xiaomi|(?:^|[^a-z])mimo(?:$|[^a-z])/,
+  'baichuan-color': /百川|baichuan/,
+  'internlm-color': /书生|internlm|internvl/,
+  'sensenova-color': /商汤|日日新|sensenova/,
+  'longcat-color': /longcat|美团/,
+  'huawei-color': /盘古|pangu|华为|huawei/,
+  'tiangong-color': /天工|tiangong/,
+  'yi-color': /零一万物|01[.-]ai|(?:^|[^a-z])yi(?:$|[^a-z])/,
+  'codegeex-color': /codegeex/,
+  'rwkv-color': /rwkv/,
+  'claude-color': /claude|anthropic|sonnet|opus|haiku|克劳德/,
+  'gemma-color': /gemma/,
+  grok: /grok|(?:^|[^a-z])x[ ._-]?ai(?:$|[^a-z])/,
+  'muse-color': /(?:^|[^a-z])muse(?:$|[^a-z])|缪斯|繆斯/,
+  'mistral-color': /mistral|mixtral|codestral|devstral|magistral|ministral|pixtral/,
+  'meta-color': /llama|(?:^|[^a-z])meta(?:[ ._-]?ai|$|[^a-z])/,
+  'microsoft-color': /(?:^|[^a-z])phi(?:$|[^a-z])|microsoft/,
+  'cohere-color': /cohere|command[ ._-]?[ra](?:$|[^a-z])/,
+  'perplexity-color': /perplexity|sonar/,
+  'nova-color': /(?:amazon[ ._-]?)?\bnova(?:$|[^a-z])/,
+  'nvidia-color': /nvidia|nemotron/,
+  ibm: /granite|ibm/,
+  'ai2-color': /olmo|allenai|^ai2$/,
+  ai21: /jamba|ai21/,
+  'tii-color': /falcon|^tii$/,
+  'codex-color': /codex/,
+  'copilot-color': /copilot/,
+  cursor: /cursor/,
+  openai: /gpt|open[ ._-]?ai|(?:^|[^a-z])o[134](?:$|[^a-z0-9])/,
+  'aws-color': /(?:^|[^a-z])(?:amazon|aws)?ergo(?=$|[^a-z])|^(?:amazon|aws|亚马逊|亞馬遜)$/,
+  'gemini-color': /gemini|双子座|双子星|bard|google|谷歌/,
+}
+
+const rules = Object.entries(brandPatterns)
+export function modelBrand(name) {
+  const normalized = name.normalize('NFKC').toLowerCase()
+  return rules.find(([, pattern]) => pattern.test(normalized))?.[0]
+}

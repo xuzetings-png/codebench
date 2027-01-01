@@ -19,23 +19,24 @@ export function score(p, rows, codeStats = null) {
     elapsed > 0 &&
     baseline > 0
   const ratio = measured ? elapsed / baseline : null
-  // If the clock cannot resolve the run, award parity only. Never treat zero as infinite speed.
-  const speed =
-    passed !== 24
+  // A 23/24 submission can earn 86.875%. Keep full passes above that even
+  // when both costs are very large. Missing measurements are neutral.
+  const speedDelta =
+    !measured || elapsed === baseline
       ? 0
-      : ratio === null
-        ? 1
-        : ratio < 1
-          ? 1 + Math.log2(baseline) - Math.log2(elapsed)
-          : Math.max(0, (5 - ratio) / 4)
+      : elapsed < baseline
+        ? 0.1 * (Math.log2(baseline) - Math.log2(elapsed))
+        : -0.08 * savings(baseline, elapsed)
   const peak = (k) =>
     stress.length === 4 && stress.every((r) => positive(r[k])) ? Math.max(...stress.map((r) => r[k])) : null
   const peakBytes = peak('peakBytes')
   const referenceBytes = peak('referenceBytes')
   const eligible = passed === 24
   const rewards = {
-    speed: p.points * 0.1 * Math.max(0, speed - 1),
-    memory: eligible ? p.points * 0.1 * savings(peakBytes, referenceBytes) : 0,
+    speed: p.points * speedDelta,
+    memory: eligible
+      ? p.points * (0.1 * savings(peakBytes, referenceBytes) - 0.05 * savings(referenceBytes, peakBytes))
+      : 0,
     concise: eligible
       ? p.points * 0.05 * savings(codeStats?.measured?.units, codeStats?.reference?.units)
       : 0,
@@ -43,7 +44,7 @@ export function score(p, rows, codeStats = null) {
   const parts = [
     (p.points * 0.75 * passed) / 24,
     (p.points * 0.15 * boundary) / 8,
-    p.points * 0.1 * speed,
+    eligible ? p.points * 0.1 + rewards.speed : 0,
     rewards.memory,
     rewards.concise,
   ]
@@ -60,7 +61,7 @@ export function score(p, rows, codeStats = null) {
     codeStats,
     peakBytes,
     referenceBytes,
-    bonus: Math.round(rewards.speed + rewards.memory + rewards.concise),
+    bonus: eligible ? points - p.points : 0,
     rows,
   }
 }

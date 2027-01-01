@@ -10,7 +10,8 @@ export function execute(module, id, input, param, stress = false) {
   }
   function prepare() {
     const { exports: api } = new WebAssembly.Instance(module, { wasi_snapshot_preview1: stub })
-    new Int32Array(api.memory.buffer, api.buffer(), input.length).set(input)
+    const offset = api.buffer(input.length)
+    new Int32Array(api.memory.buffer, offset, input.length).set(input)
     api.init(id, input.length)
     return api
   }
